@@ -105,6 +105,8 @@
     #printSheet h2 { font-size: 13pt; margin: 3.5mm 0 1.5mm; color: #10243c; }
     #printSheet ol { font-size: 12pt; line-height: 1.55; margin: 0; padding-left: 6mm; }
     #printSheet .pfoot { font-size: 10pt; margin-top: 4mm; line-height: 1.6; }
+    #pWedge { break-inside: avoid; }
+    #pPage2 { break-before: page; page-break-before: always; padding-top: 10mm; }
   }
 </style>
 </head>
@@ -235,9 +237,11 @@
   <ol id="pSteps"></ol>
   <h2>型紙（この形に切り抜いて、折った紙に当てます）</h2>
   <div id="pWedge" style="text-align:center"></div>
-  <h2>できあがり（イメージ）</h2>
-  <div id="pPreview" style="text-align:center"></div>
-  <p class="pfoot">切り方：型紙の斜線の部分（切り取り）を、折った紙に鉛筆で写してから切ります。はさみの扱いに気をつけてください。開くときは、破れないようにゆっくり広げましょう。</p>
+  <div id="pPage2">
+    <h2>できあがり（イメージ）</h2>
+    <div id="pPreview" style="text-align:center"></div>
+    <p class="pfoot">切り方：型紙の斜線の部分（切り取り）を、折った紙に鉛筆で写してから切ります。はさみの扱いに気をつけてください。開くときは、破れないようにゆっくり広げましょう。</p>
+  </div>
 </div>
 
 <script>
@@ -652,7 +656,7 @@ function svgPreview(cuts, M) {
       d += ' Z';
     }
   }
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="46mm" viewBox="0 0 ' + S + ' ' + S + '"><path d="' + d + '" fill="#eef4fa" fill-rule="evenodd" stroke="#10243c" stroke-width="2"/></svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="172mm" viewBox="0 0 ' + S + ' ' + S + '"><path d="' + d + '" fill="#eef4fa" fill-rule="evenodd" stroke="#10243c" stroke-width="2"/></svg>';
 }
 function buildPrint() {
   const F = FOLDS[state.fold];
