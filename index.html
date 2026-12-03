@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>雪の結晶 切り紙 型紙ジェネレーター</title>
+<meta name="description" content="折り紙を折って切ると、雪の結晶ができる切り紙の型紙ジェネレーター。お手本7種と、自由に描けるオリジナルモード。A4型紙を印刷して教室でも使えます。">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="雪の結晶 切り紙 型紙ジェネレーター">
+<meta property="og:description" content="お手本から選ぶだけ、自由に描いてもOK。折り方4種対応の切り紙型紙と、A4印刷。">
+<meta property="og:image" content="og-image.png">
+<meta property="og:type" content="website">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: linear-gradient(180deg, #0b2a5b 0%, #14467f 45%, #1d6fb8 100%);
+    color: #123;
+    min-height: 100vh;
+  }
+  #app { max-width: 860px; margin: 0 auto; padding: 14px 14px 40px; }
+  .card {
+    background: #ffffff; border-radius: 22px; padding: 20px 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.28); margin-bottom: 16px;
+  }
+  h1 { font-size: 30px; margin: 0 0 4px; color: #0b2a5b; letter-spacing: .02em; }
+  h2 { font-size: 23px; margin: 0 0 10px; color: #0b2a5b; }
+  p.lead { font-size: 18px; line-height: 1.65; margin: 6px 0 0; color: #33506e; }
+  .bigbtn {
+    display: block; width: 100%; border: none; cursor: pointer;
+    font-family: inherit; font-size: 22px; font-weight: 800;
+    padding: 18px 16px; border-radius: 18px; margin: 10px 0;
+    color: #fff; background: linear-gradient(180deg, #2f8fe0, #1663ad);
+    box-shadow: 0 5px 0 #0d4476, 0 8px 16px rgba(0,0,0,.25);
+  }
+  .bigbtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0d4476; }
+  .bigbtn.sub { background: linear-gradient(180deg, #f2f7fc, #dbe9f7); color: #0b2a5b; box-shadow: 0 5px 0 #9db9d4, 0 8px 16px rgba(0,0,0,.18); font-size: 19px; padding: 14px; }
+  .bigbtn.warn { background: linear-gradient(180deg, #f6b73c, #e08e00); box-shadow: 0 5px 0 #9c6200, 0 8px 16px rgba(0,0,0,.2); }
+  .foldrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 2px; }
+  .foldbtn {
+    font-family: inherit; cursor: pointer; border: 3px solid #bcd3ea; background: #eef5fc;
+    border-radius: 16px; padding: 12px 8px; font-size: 19px; font-weight: 800; color: #0b2a5b; line-height: 1.35;
+  }
+  .foldbtn small { display: block; font-size: 14px; font-weight: 600; color: #4a6a8a; }
+  .foldbtn.on { border-color: #1663ad; background: #cfe6fb; }
+  .chips { display: flex; flex-wrap: wrap; gap: 9px; margin: 6px 0 4px; }
+  .chip {
+    font-family: inherit; cursor: pointer; border: 3px solid #bcd3ea; background: #eef5fc;
+    border-radius: 999px; padding: 10px 18px; font-size: 19px; font-weight: 800; color: #0b2a5b;
+  }
+  .chip.on { border-color: #1663ad; background: #cfe6fb; }
+  canvas.view { display: block; margin: 6px auto; max-width: 100%; height: auto; touch-action: none; }
+  .canvaswrap { background: linear-gradient(180deg, #eaf4fd, #d8ecfd); border-radius: 18px; padding: 10px 4px; }
+  .steps { font-size: 20px; line-height: 1.8; margin: 8px 0 0; padding-left: 1.4em; color: #23405e; }
+  .steps li { margin-bottom: 6px; }
+  .note { font-size: 16px; color: #4a6a8a; line-height: 1.6; }
+  .toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .saverow { display: flex; gap: 10px; margin-top: 12px; }
+  .saverow input {
+    flex: 1; min-width: 0; font-family: inherit; font-size: 19px; padding: 12px 14px;
+    border-radius: 12px; border: 3px solid #bcd3ea; color: #0b2a5b;
+  }
+  .saverow button {
+    font-family: inherit; cursor: pointer; border: none; border-radius: 12px;
+    background: linear-gradient(180deg, #2f8fe0, #1663ad); color: #fff;
+    font-size: 18px; font-weight: 800; padding: 12px 18px; white-space: nowrap;
+  }
+  .diffline { font-size: 20px; font-weight: 800; color: #b97e10; margin: 8px 0 0; }
+  .collitem {
+    display: flex; gap: 14px; align-items: center; background: #eef5fc;
+    border: 3px solid #bcd3ea; border-radius: 16px; padding: 12px; margin: 10px 0;
+  }
+  .collitem canvas { border-radius: 10px; background: linear-gradient(180deg, #eaf4fd, #d8ecfd); flex: none; }
+  .collitem .meta { flex: 1; min-width: 0; }
+  .collitem .meta .nm { font-size: 20px; font-weight: 800; color: #0b2a5b; word-break: break-all; }
+  .collitem .meta .sub { font-size: 15px; color: #4a6a8a; margin-top: 2px; }
+  .collitem .acts { display: flex; flex-direction: column; gap: 8px; }
+  .collitem .acts button {
+    font-family: inherit; cursor: pointer; border: 3px solid #bcd3ea; background: #fff;
+    border-radius: 10px; font-size: 16px; font-weight: 800; color: #0b2a5b; padding: 8px 14px;
+  }
+  .hidden { display: none !important; }
+  .logomark { display: block; margin: 2px auto 4px; }
+  .snowbg { position: relative; overflow: hidden; }
+  .topline { display: flex; align-items: center; gap: 10px; }
+  .backbtn {
+    font-family: inherit; cursor: pointer; border: none; border-radius: 999px;
+    background: #eef5fc; color: #0b2a5b; font-size: 18px; font-weight: 800; padding: 10px 18px;
+    border: 3px solid #bcd3ea; white-space: nowrap;
+  }
+  /* ---------- print sheet ---------- */
+  #printSheet { display: none; }
+  @media print {
+    @page { size: A4 portrait; margin: 0; }
+    body { background: #fff; min-height: 0; }
+    #app { display: none !important; }
+    #printSheet {
+      display: block; width: 190mm; margin: 0 auto; padding-top: 8mm;
+      color: #10243c; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif;
+    }
+    #printSheet h1 { font-size: 18pt; margin: 0; color: #10243c; }
+    .checkline { width: 50mm; border-top: 2.2mm solid #10243c; margin-top: 2mm; }
+    .checkwrap { font-size: 9pt; color: #10243c; }
+    #printSheet h2 { font-size: 13pt; margin: 3.5mm 0 1.5mm; color: #10243c; }
+    #printSheet ol { font-size: 12pt; line-height: 1.55; margin: 0; padding-left: 6mm; }
+    #printSheet .pfoot { font-size: 10pt; margin-top: 4mm; line-height: 1.6; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= HOME ================= -->
+  <section id="screen-home">
+    <div class="card snowbg" style="text-align:center">
+      <canvas id="logoCanvas" class="logomark" width="220" height="220" aria-hidden="true"></canvas>
+      <h1>雪の結晶 切り紙</h1>
+      <p class="lead" style="font-weight:700;color:#1663ad">型紙ジェネレーター</p>
+      <p class="lead">紙を折って、型紙どおりに切るだけ。<br>開くと、雪の結晶ができあがります。</p>
+    </div>
+
+    <div class="card">
+      <h2>① 折り方を えらぼう</h2>
+      <div class="foldrow" id="foldRowHome"></div>
+      <p class="note" id="foldInfoHome"></p>
+    </div>
+
+    <div class="card">
+      <h2>② 作り方を えらぼう</h2>
+      <button class="bigbtn" id="goPreset">お手本から 作る（7つの型紙）</button>
+      <button class="bigbtn warn" id="goDraw">自分で 描いて 作る</button>
+      <button class="bigbtn" id="goRandom" style="background:linear-gradient(180deg,#7d5fe0,#5438b8);box-shadow:0 5px 0 #3a2785,0 8px 16px rgba(0,0,0,.25)">おまかせ生成（ランダムで作る）</button>
+      <button class="bigbtn sub" id="goCollection">マイ結晶コレクション を見る</button>
+      <p class="note">お手本は、選ぶだけで型紙ができます。自分で描くモードでは、折った紙の上に切り取りたい形を描くと、開いた結晶がその場で見られます。</p>
+    </div>
+
+    <div class="card">
+      <h2>折り方の手順</h2>
+      <ol class="steps" id="stepsHome"></ol>
+    </div>
+  </section>
+
+  <!-- ================= PRESET ================= -->
+  <section id="screen-preset" class="hidden">
+    <div class="card">
+      <div class="topline">
+        <button class="backbtn" data-back>← もどる</button>
+        <h2 style="margin:0">お手本モード</h2>
+      </div>
+      <p class="lead">作りたい結晶を えらんでください。</p>
+      <div class="chips" id="presetChips"></div>
+      <div class="foldrow" id="foldRowPreset"></div>
+    </div>
+    <div class="card">
+      <h2>できあがり</h2>
+      <div class="canvaswrap" id="wrapP"><canvas id="previewCanvasP" class="view" width="680" height="680"></canvas></div>
+      <p class="diffline" id="diffP"></p>
+      <p class="note" style="margin-top:10px">飾りプレビュー（背景を変えて、貼った様子を試せます）</p>
+      <div class="chips" id="bgRowP"></div>
+      <div class="saverow">
+        <input id="saveNameP" type="text" placeholder="名前をつけて保存（例：星の結晶）" maxlength="30">
+        <button id="saveBtnP">コレクションに保存</button>
+      </div>
+      <p class="note" id="saveMsgP"></p>
+      <h2 style="margin-top:16px">型紙（折った紙の形）</h2>
+      <div class="canvaswrap"><canvas id="wedgeCanvasP" class="view" width="680" height="760"></canvas></div>
+      <p class="note">白い部分が「切り取る所」です。印刷した型紙を切り抜いて、折った紙に当てて線を写すと、同じ結晶が作れます。折り方を変えると、同じ切り方でも違う結晶になります。</p>
+      <button class="bigbtn" id="printPreset">型紙を 印刷する</button>
+      <button class="bigbtn sub" data-back>ホームへ もどる</button>
+    </div>
+  </section>
+
+  <!-- ================= DRAW ================= -->
+  <section id="screen-draw" class="hidden">
+    <div class="card">
+      <div class="topline">
+        <button class="backbtn" data-back>← もどる</button>
+        <h2 style="margin:0">自分で描くモード</h2>
+      </div>
+      <p class="lead">下の三角が「折った紙」です。切り取りたい部分を、ぐるっと囲むように指やマウスで描いてください（タップすると小さな丸穴が開きます）。</p>
+      <div class="foldrow" id="foldRowDraw"></div>
+    </div>
+    <div class="card">
+      <h2>折った紙（ここに描く）</h2>
+      <div class="canvaswrap"><canvas id="wedgeCanvasD" class="view" width="680" height="760"></canvas></div>
+      <div class="toolbar">
+        <button class="bigbtn sub" id="undoBtn">ひとつ 消す</button>
+        <button class="bigbtn sub" id="clearBtn">全部 消す</button>
+      </div>
+      <button class="bigbtn sub" id="randomBtn" style="margin-top:10px">おまかせ生成（ランダムで作り直す）</button>
+      <h2 style="margin-top:16px">開いた結晶</h2>
+      <div class="canvaswrap" id="wrapD"><canvas id="previewCanvasD" class="view" width="680" height="680"></canvas></div>
+      <p class="diffline" id="diffD"></p>
+      <p class="note" style="margin-top:10px">飾りプレビュー（背景を変えて、貼った様子を試せます）</p>
+      <div class="chips" id="bgRowD"></div>
+      <div class="saverow">
+        <input id="saveNameD" type="text" placeholder="名前をつけて保存（例：私の結晶）" maxlength="30">
+        <button id="saveBtnD">コレクションに保存</button>
+      </div>
+      <p class="note" id="saveMsgD"></p>
+      <button class="bigbtn" id="printDraw">型紙を 印刷する</button>
+      <button class="bigbtn sub" data-back>ホームへ もどる</button>
+    </div>
+  </section>
+
+  <!-- ================= COLLECTION ================= -->
+  <section id="screen-collection" class="hidden">
+    <div class="card">
+      <div class="topline">
+        <button class="backbtn" data-back>← もどる</button>
+        <h2 style="margin:0">マイ結晶コレクション</h2>
+      </div>
+      <p class="lead">保存した結晶です。「開く」と、自分で描くモードで手直しできます。保存はこの端末の中だけです。</p>
+      <div id="collectionList"></div>
+      <p class="note" id="collectionEmpty">まだ保存がありません。お手本・自分の結晶・おまかせ生成の結晶を保存すると、ここに並びます。</p>
+      <button class="bigbtn sub" data-back>ホームへ もどる</button>
+    </div>
+  </section>
+</div>
+
+<!-- ================= PRINT SHEET ================= -->
+<div id="printSheet">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start">
+    <div>
+      <h1 id="pTitle">雪の結晶 切り紙 型紙</h1>
+      <div id="pSub" style="font-size:12pt;margin-top:1mm"></div>
+    </div>
+    <div class="checkwrap">
+      <div class="checkline"></div>
+      <div>この線が 5cm なら OK</div>
+    </div>
+  </div>
+  <h2>折り方</h2>
+  <ol id="pSteps"></ol>
+  <h2>型紙（この形に切り抜いて、折った紙に当てます）</h2>
+  <div id="pWedge" style="text-align:center"></div>
+  <h2>できあがり（イメージ）</h2>
+  <div id="pPreview" style="text-align:center"></div>
+  <p class="pfoot">切り方：型紙の斜線の部分（切り取り）を、折った紙に鉛筆で写してから切ります。はさみの扱いに気をつけてください。開くときは、破れないようにゆっくり広げましょう。</p>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   雪の結晶 切り紙 型紙ジェネレーター
+   形状は (r, f) 正規化極座標で保持する。
+   r: 中心=0 → 外周=1、f: ウェッジの一辺=0 → もう一辺=1。
+   展開は二面体対称（回転＋交互鏡像）。
+   ========================================================= */
+
+// 折り方: folds = 対称の数 M。ウェッジ角 = 360/M 度
+const FOLDS = {
+  f4: { name: '4つ折り', M: 8,  deg: 45,   steps: [
+    '正方形の紙を、対角線で半分に折って、三角形にします。',
+    '三角形を、もう一度半分に折ります（中心の角が45°の、細い三角形になります）。',
+    '折れたら、型紙を当てて切り線を写し、切り線の内側を切り取ります。',
+    'ゆっくり開くと、8方向に広がる結晶のできあがりです。' ] },
+  f5: { name: '5つ折り', M: 10, deg: 36, steps: [
+    '正方形の紙を、対角線で半分に折って、三角形にします。',
+    '中心の角（90°）を5つに分けるつもりで、左右の角を中心へ折りたたみます（1つの角が36°の細い三角形にします）。',
+    '折れたら、型紙を当てて切り線を写し、切り線の内側を切り取ります。',
+    'ゆっくり開くと、10方向に広がる結晶のできあがりです。' ] },
+  f6: { name: '6つ折り', M: 12, deg: 30, steps: [
+    '正方形の紙を、対角線で半分に折って、三角形にします。',
+    '三角形の左右の角を、中心で3等分になるように折ります（中心の角が30°になります）。雪の結晶の標準の折り方です。',
+    '折れたら、型紙を当てて切り線を写し、切り線の内側を切り取ります。',
+    'ゆっくり開くと、12方向に広がる結晶のできあがりです。' ] },
+  f8: { name: '8つ折り', M: 16, deg: 22.5, steps: [
+    '正方形の紙を、対角線で半分に折って、三角形にします。',
+    '三角形を半分に折り、さらにもう一度半分に折ります（中心の角が22.5°の、とても細い三角形になります）。',
+    '折れたら、型紙を当てて切り線を写し、切り線の内側を切り取ります。',
+    'ゆっくり開くと、16方向に広がる細かい結晶のできあがりです。' ] },
+};
+const FOLD_ORDER = ['f4', 'f5', 'f6', 'f8'];
+
+// ---------- 図形ヘルパー（(r, f) ポリゴンを作る） ----------
+function dia(rc, fc, dr, df) { return [[rc - dr, fc], [rc, fc - df], [rc + dr, fc], [rc, fc + df]]; }
+function oval(rc, fc, dr, df, n = 12) {
+  const p = [];
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; p.push([rc + dr * Math.cos(a), fc + df * Math.sin(a)]); }
+  return p;
+}
+function mir(poly) { return poly.map(([r, f]) => [r, 1 - f]); }
+function tri(a, b, c) { return [a, b, c]; }
+
+// ---------- お手本（オリジナル設計） ----------
+const PRESETS = [
+  { name: 'ほし', cuts: [
+    dia(0.34, 0.5, 0.17, 0.30),
+    tri([0.45, 0.0], [0.78, 0.0], [0.60, 0.30]),
+    tri([0.45, 1.0], [0.78, 1.0], [0.60, 0.70]),
+    tri([1.0, 0.26], [1.0, 0.74], [0.76, 0.5]),
+    dia(0.64, 0.5, 0.09, 0.16),
+  ]},
+  { name: 'はなびら', cuts: [
+    oval(0.56, 0.5, 0.30, 0.25),
+    oval(0.30, 0.5, 0.09, 0.13),
+    oval(0.88, 0.5, 0.08, 0.14),
+    tri([0.55, 0.0], [0.80, 0.0], [0.68, 0.16]),
+    tri([0.55, 1.0], [0.80, 1.0], [0.68, 0.84]),
+  ]},
+  { name: 'ダイヤ', cuts: [
+    dia(0.28, 0.5, 0.12, 0.22),
+    dia(0.55, 0.5, 0.15, 0.28),
+    dia(0.83, 0.5, 0.12, 0.22),
+    tri([0.38, 0.0], [0.55, 0.0], [0.46, 0.14]),
+    tri([0.38, 1.0], [0.55, 1.0], [0.46, 0.86]),
+  ]},
+  { name: 'もみの木', cuts: [
+    [[0.18, 0.0], [0.86, 0.0], [0.86, 0.13], [0.74, 0.13], [0.80, 0.30], [0.62, 0.13], [0.68, 0.30], [0.50, 0.13], [0.56, 0.30], [0.38, 0.13], [0.44, 0.30], [0.28, 0.13], [0.18, 0.13]],
+    dia(0.55, 0.62, 0.13, 0.15),
+    oval(0.86, 0.62, 0.07, 0.10),
+  ]},
+  { name: 'レース', cuts: [
+    tri([0.22, 0.0], [0.38, 0.0], [0.30, 0.20]),
+    tri([0.48, 0.0], [0.64, 0.0], [0.56, 0.20]),
+    tri([0.74, 0.0], [0.90, 0.0], [0.82, 0.20]),
+    tri([0.22, 1.0], [0.38, 1.0], [0.30, 0.80]),
+    tri([0.48, 1.0], [0.64, 1.0], [0.56, 0.80]),
+    tri([0.74, 1.0], [0.90, 1.0], [0.82, 0.80]),
+    dia(0.34, 0.5, 0.08, 0.14),
+    dia(0.58, 0.5, 0.08, 0.14),
+    dia(0.82, 0.5, 0.08, 0.14),
+    [[0.93, 0.30], [1.0, 0.38], [1.0, 0.62], [0.93, 0.70], [0.88, 0.5]],
+  ]},
+  { name: 'クロス', cuts: [
+    [[0.30, 0.42], [0.47, 0.42], [0.47, 0.18], [0.63, 0.18], [0.63, 0.42], [0.80, 0.42], [0.80, 0.58], [0.63, 0.58], [0.63, 0.82], [0.47, 0.82], [0.47, 0.58], [0.30, 0.58]],
+    dia(0.24, 0.5, 0.07, 0.12),
+    dia(0.90, 0.5, 0.07, 0.12),
+    tri([0.60, 0.0], [0.78, 0.0], [0.69, 0.13]),
+    tri([0.60, 1.0], [0.78, 1.0], [0.69, 0.87]),
+  ]},
+  { name: 'リング', cuts: [
+    (() => { const p = []; for (let i = 0; i <= 10; i++) p.push([0.56, 0.06 + 0.88 * i / 10]);
+              for (let i = 10; i >= 0; i--) p.push([0.70, 0.06 + 0.88 * i / 10]); return p; })(),
+    oval(0.34, 0.5, 0.11, 0.17),
+    oval(0.86, 0.28, 0.06, 0.09),
+    oval(0.86, 0.72, 0.06, 0.09),
+    tri([0.16, 0.0], [0.34, 0.0], [0.25, 0.18]),
+    tri([0.16, 1.0], [0.34, 1.0], [0.25, 0.82]),
+  ]},
+];
+
+// ---------- 状態 ----------
+const state = {
+  fold: 'f6',
+  preset: 0,
+  cuts: PRESETS[0].cuts,   // 現在の切り取り（お手本 or 自分の描画）
+  mode: 'preset',
+};
+
+// ---------- 幾何変換 ----------
+// ウェッジ内 (r, f) → 展開図の XY（中心 cx, cy、半径 R、開始角 base）
+function unfoldPoint(r, f, M, cx, cy, R) {
+  const th = Math.PI * 2 / M;
+  const pts = [];
+  for (let k = 0; k < M; k++) {
+    const a = k * th + (k % 2 === 0 ? f * th : (1 - f) * th) - Math.PI / 2;
+    pts.push([cx + r * R * Math.cos(a), cy + r * R * Math.sin(a)]);
+  }
+  return pts;
+}
+// 展開した全ポリゴン（各ポリゴンは M 個の複製の配列）
+function unfoldAll(cuts, M) {
+  return cuts.map(poly => {
+    const copies = [];
+    for (let k = 0; k < M; k++) {
+      const th = Math.PI * 2 / M;
+      copies.push(poly.map(([r, f]) => {
+        const a = k * th + (k % 2 === 0 ? f * th : (1 - f) * th);
+        return [r, a];
+      }));
+    }
+    return copies;
+  });
+}
+
+// ---------- 描画：展開プレビュー ----------
+function drawPreview(cv, cuts, M) {
+  const ctx = cv.getContext('2d');
+  const w = cv.width, h = cv.height;
+  ctx.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 16;
+  const th = Math.PI * 2 / M;
+  // 紙（円＋切り取り穴、evenodd）
+  const path = new Path2D();
+  path.arc(cx, cy, R, 0, Math.PI * 2);
+  for (const copies of unfoldAll(cuts, M)) {
+    for (const poly of copies) {
+      poly.forEach(([r, a], i) => {
+        const x = cx + r * R * Math.cos(a - Math.PI / 2);
+        const y = cy + r * R * Math.sin(a - Math.PI / 2);
+        if (i === 0) path.moveTo(x, y); else path.lineTo(x, y);
+      });
+      path.closePath();
+    }
+  }
+  ctx.fillStyle = '#ffffff';
+  ctx.shadowColor = 'rgba(11,42,91,.35)';
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 5;
+  ctx.fill(path, 'evenodd');
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.strokeStyle = '#7fb2dd';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.stroke();
+  // 折り線（点線）— 紙の部分だけにクリップして描く
+  ctx.save();
+  ctx.clip(path, 'evenodd');
+  ctx.strokeStyle = 'rgba(20,70,127,.25)';
+  ctx.setLineDash([6, 7]);
+  ctx.lineWidth = 1.5;
+  for (let k = 0; k < M; k++) {
+    const a = k * th - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + R * Math.cos(a), cy + R * Math.sin(a));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// ---------- 描画：ウェッジ（折った紙） ----------
+function wedgeGeom(w, h, M) {
+  const th = Math.PI * 2 / M;
+  const R = Math.min(h - 96, (w - 36) / (2 * Math.sin(th / 2)));
+  return { ax: w / 2, ay: 34, R, th };
+}
+function wedgePoint(r, f, g) {
+  const a = (f - 0.5) * g.th;
+  return [g.ax + r * g.R * Math.sin(a), g.ay + r * g.R * Math.cos(a)];
+}
+function drawWedge(cv, cuts, M, liveStroke) {
+  const ctx = cv.getContext('2d');
+  const w = cv.width, h = cv.height;
+  ctx.clearRect(0, 0, w, h);
+  const g = wedgeGeom(w, h, M);
+  // 紙（扇形）
+  const paper = new Path2D();
+  paper.moveTo(g.ax, g.ay);
+  for (let i = 0; i <= 40; i++) {
+    const [x, y] = wedgePoint(1, i / 40, g);
+    paper.lineTo(x, y);
+  }
+  paper.closePath();
+  ctx.fillStyle = '#dceefb';
+  ctx.fill(paper);
+  ctx.strokeStyle = '#10243c';
+  ctx.lineWidth = 3;
+  ctx.stroke(paper);
+  // 中心の折り線（点線）
+  ctx.save();
+  ctx.strokeStyle = 'rgba(16,36,60,.45)';
+  ctx.setLineDash([7, 6]);
+  ctx.lineWidth = 2;
+  const [mx, my] = wedgePoint(1, 0.5, g);
+  ctx.beginPath();
+  ctx.moveTo(g.ax, g.ay);
+  ctx.lineTo(mx, my);
+  ctx.stroke();
+  ctx.restore();
+  // 切り取り部分（白＋濃い輪郭）
+  const drawCut = (poly, fillStyle) => {
+    if (!poly || poly.length < 2) return;
+    ctx.beginPath();
+    poly.forEach(([r, f], i) => {
+      const [x, y] = wedgePoint(r, f, g);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = fillStyle;
+    ctx.fill();
+    ctx.strokeStyle = '#10243c';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+  };
+  for (const poly of cuts) drawCut(poly, '#ffffff');
+  if (liveStroke && liveStroke.length > 1) drawCut(liveStroke, 'rgba(255,120,120,.55)');
+  // ラベル
+  ctx.fillStyle = '#10243c';
+  ctx.font = '700 21px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('中心', g.ax, g.ay - 10);
+  const [bx, by] = wedgePoint(1.06, 0.5, g);
+  ctx.fillText('外側', bx, by + 26);
+}
+
+// ---------- 画面遷移 ----------
+const screens = { home: 'screen-home', preset: 'screen-preset', draw: 'screen-draw', collection: 'screen-collection' };
+function showScreen(name) {
+  for (const k in screens) document.getElementById(screens[k]).classList.toggle('hidden', k !== name);
+  window.scrollTo(0, 0);
+  if (name === 'preset') renderPreset();
+  if (name === 'draw') renderDraw();
+  if (name === 'collection') renderCollection();
+}
+
+// ---------- 折り方ボタン ----------
+function buildFoldRows() {
+  for (const cid of ['foldRowHome', 'foldRowPreset', 'foldRowDraw']) {
+    const row = document.getElementById(cid);
+    row.innerHTML = '';
+    for (const key of FOLD_ORDER) {
+      const F = FOLDS[key];
+      const b = document.createElement('button');
+      b.className = 'foldbtn' + (state.fold === key ? ' on' : '');
+      b.dataset.fold = key;
+      b.innerHTML = F.name + '<small>' + F.M + '方向対称・ウェッジ' + F.deg + '°</small>';
+      b.addEventListener('click', () => setFold(key));
+      row.appendChild(b);
+    }
+  }
+  const F = FOLDS[state.fold];
+  document.getElementById('foldInfoHome').textContent =
+    'いまの折り方：' + F.name + '（' + F.M + '方向対称）。折り方を変えると、同じ切り方でも開いた結晶が変わります。';
+  document.getElementById('stepsHome').innerHTML = F.steps.map(s => '<li>' + s + '</li>').join('');
+}
+function setFold(key) {
+  state.fold = key;
+  buildFoldRows();
+  if (state.mode === 'preset') renderPreset(); else renderDraw();
+}
+
+// ---------- お手本 ----------
+function buildPresetChips() {
+  const box = document.getElementById('presetChips');
+  box.innerHTML = '';
+  PRESETS.forEach((P, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (state.preset === i ? ' on' : '');
+    b.textContent = P.name;
+    b.addEventListener('click', () => {
+      state.preset = i;
+      buildPresetChips();
+      renderPreset();
+    });
+    box.appendChild(b);
+  });
+}
+function renderPreset() {
+  const M = FOLDS[state.fold].M;
+  const cuts = PRESETS[state.preset].cuts;
+  drawPreview(document.getElementById('previewCanvasP'), cuts, M);
+  drawWedge(document.getElementById('wedgeCanvasP'), cuts, M, null);
+  updateDiff('diffP', cuts);
+}
+
+// ---------- 自分で描く ----------
+let drawCuts = [];
+let stroke = null;
+function renderDraw() {
+  const M = FOLDS[state.fold].M;
+  drawPreview(document.getElementById('previewCanvasD'), drawCuts, M);
+  drawWedge(document.getElementById('wedgeCanvasD'), drawCuts, M, stroke);
+  updateDiff('diffD', drawCuts);
+}
+function canvasPos(e, cv) {
+  const rect = cv.getBoundingClientRect();
+  return [
+    (e.clientX - rect.left) * cv.width / rect.width,
+    (e.clientY - rect.top) * cv.height / rect.height,
+  ];
+}
+function toRF(x, y, cv) {
+  const M = FOLDS[state.fold].M;
+  const g = wedgeGeom(cv.width, cv.height, M);
+  const dx = x - g.ax, dy = y - g.ay;
+  const r = Math.min(1, Math.hypot(dx, dy) / g.R);
+  let f = Math.atan2(dx, dy) / g.th + 0.5;
+  f = Math.max(0, Math.min(1, f));
+  return [r, f];
+}
+function initDrawing() {
+  const cv = document.getElementById('wedgeCanvasD');
+  cv.addEventListener('pointerdown', e => {
+    const [x, y] = canvasPos(e, cv);
+    const [r, f] = toRF(x, y, cv);
+    if (r > 1.02) return;
+    stroke = [[r, f]];
+    renderDraw();
+    e.preventDefault();
+  });
+  // 受け手は window 側（再描画で要素が作り直されてもドラッグが死なない）
+  window.addEventListener('pointermove', e => {
+    if (!stroke) return;
+    const [x, y] = canvasPos(e, cv);
+    const [r, f] = toRF(x, y, cv);
+    const last = stroke[stroke.length - 1];
+    if (Math.hypot(r - last[0], f - last[1]) > 0.008) {
+      stroke.push([r, f]);
+      renderDraw();
+    }
+  });
+  window.addEventListener('pointerup', () => {
+    if (!stroke) return;
+    const s = stroke;
+    stroke = null;
+    if (s.length >= 3) {
+      drawCuts.push(s);
+    } else if (s.length >= 1) {
+      // タップだけのときは小さな丸穴にする
+      const [r, f] = s[0];
+      drawCuts.push(oval(Math.max(0.06, Math.min(0.94, r)), f, 0.055, 0.09));
+    }
+    renderDraw();
+  });
+  document.getElementById('undoBtn').addEventListener('click', () => { drawCuts.pop(); renderDraw(); });
+  document.getElementById('clearBtn').addEventListener('click', () => { drawCuts = []; renderDraw(); });
+}
+
+// ---------- 印刷 ----------
+function svgWedge(cuts, M) {
+  const W = 460, H = 520;
+  const g = wedgeGeom(W, H, M);
+  let d = 'M ' + g.ax + ' ' + g.ay;
+  for (let i = 0; i <= 40; i++) { const [x, y] = wedgePoint(1, i / 40, g); d += ' L ' + x.toFixed(1) + ' ' + y.toFixed(1); }
+  d += ' Z';
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" width="104mm" viewBox="0 0 ' + W + ' ' + H + '">';
+  s += '<defs><pattern id="hatch" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="7" stroke="#10243c" stroke-width="1.4"/></pattern></defs>';
+  s += '<path d="' + d + '" fill="#f4f4f4" stroke="#10243c" stroke-width="3"/>';
+  const [mx, my] = wedgePoint(1, 0.5, g);
+  s += '<line x1="' + g.ax + '" y1="' + g.ay + '" x2="' + mx + '" y2="' + my + '" stroke="#10243c" stroke-width="1.4" stroke-dasharray="7 6"/>';
+  for (const poly of cuts) {
+    let pd = '';
+    poly.forEach(([r, f], i) => { const [x, y] = wedgePoint(r, f, g); pd += (i === 0 ? 'M ' : ' L ') + x.toFixed(1) + ' ' + y.toFixed(1); });
+    pd += ' Z';
+    s += '<path d="' + pd + '" fill="url(#hatch)" stroke="#10243c" stroke-width="2.4"/>';
+  }
+  s += '<circle cx="' + g.ax + '" cy="' + g.ay + '" r="5" fill="#10243c"/>';
+  s += '<text x="' + g.ax + '" y="' + (g.ay - 12) + '" font-size="19" font-weight="700" text-anchor="middle" fill="#10243c">中心</text>';
+  s += '<text x="' + mx + '" y="' + (my + 30) + '" font-size="19" font-weight="700" text-anchor="middle" fill="#10243c">外側</text>';
+  s += '</svg>';
+  return s;
+}
+function svgPreview(cuts, M) {
+  const S = 300, cx = S / 2, cy = S / 2, R = S / 2 - 8;
+  let d = '';
+  // 円は2つの弧で描く
+  d += 'M ' + (cx - R) + ' ' + cy + ' A ' + R + ' ' + R + ' 0 1 0 ' + (cx + R) + ' ' + cy + ' A ' + R + ' ' + R + ' 0 1 0 ' + (cx - R) + ' ' + cy + ' Z';
+  for (const copies of unfoldAll(cuts, M)) {
+    for (const poly of copies) {
+      poly.forEach(([r, a], i) => {
+        const x = cx + r * R * Math.cos(a - Math.PI / 2);
+        const y = cy + r * R * Math.sin(a - Math.PI / 2);
+        d += (i === 0 ? ' M ' : ' L ') + x.toFixed(1) + ' ' + y.toFixed(1);
+      });
+      d += ' Z';
+    }
+  }
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="46mm" viewBox="0 0 ' + S + ' ' + S + '"><path d="' + d + '" fill="#eef4fa" fill-rule="evenodd" stroke="#10243c" stroke-width="2"/></svg>';
+}
+function buildPrint() {
+  const F = FOLDS[state.fold];
+  const isPreset = state.mode === 'preset';
+  const cuts = isPreset ? PRESETS[state.preset].cuts : drawCuts;
+  document.getElementById('pTitle').textContent = '雪の結晶 切り紙 型紙';
+  document.getElementById('pSub').textContent =
+    F.name + '（' + F.M + '方向対称）' + (isPreset ? '／お手本「' + PRESETS[state.preset].name + '」' : '／オリジナル') +
+    '／むずかしさ ' + stars(difficulty(cuts));
+  document.getElementById('pSteps').innerHTML = F.steps.map(s => '<li>' + s + '</li>').join('');
+  document.getElementById('pWedge').innerHTML = svgWedge(cuts, F.M);
+  document.getElementById('pPreview').innerHTML = svgPreview(cuts, F.M);
+}
+
+// ---------- むずかしさ ----------
+function polyArea(p) {
+  let a = 0;
+  for (let i = 0; i < p.length; i++) {
+    const [x1, y1] = p[i];
+    const [x2, y2] = p[(i + 1) % p.length];
+    a += x1 * y2 - x2 * y1;
+  }
+  return Math.abs(a / 2);
+}
+function difficulty(cuts) {
+  if (!cuts || cuts.length === 0) return 1;
+  let verts = 0, small = 0;
+  for (const p of cuts) {
+    verts += p.length;
+    if (polyArea(p) < 0.012) small++;
+  }
+  const score = cuts.length + verts / 10 + small * 1.5;
+  return score < 7 ? 1 : (score < 13 ? 2 : 3);
+}
+function stars(n) { return '★'.repeat(n) + '☆'.repeat(3 - n); }
+function updateDiff(id, cuts) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = cuts && cuts.length
+    ? 'むずかしさ ' + stars(difficulty(cuts)) + '（切り取る場所 ' + cuts.length + 'か所）'
+    : 'むずかしさ －（まだ切り取りがありません）';
+}
+
+// ---------- おまかせ生成 ----------
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function clampPoly(p) {
+  return p.map(([r, f]) => [Math.max(0.02, Math.min(1, r)), Math.max(0, Math.min(1, f))]);
+}
+function generateRandomCuts() {
+  const cuts = [];
+  // 中心のモチーフ
+  const ck = Math.random();
+  if (ck < 0.4) cuts.push(dia(rnd(0.26, 0.36), 0.5, rnd(0.11, 0.17), rnd(0.20, 0.30)));
+  else if (ck < 0.75) cuts.push(oval(rnd(0.28, 0.36), 0.5, rnd(0.10, 0.15), rnd(0.16, 0.26)));
+  else cuts.push(tri([rnd(0.16, 0.24), 0.5], [rnd(0.42, 0.50), rnd(0.18, 0.30)], [rnd(0.42, 0.50), rnd(0.70, 0.82)]));
+  // 中ほどのモチーフ 1〜3個
+  const mid = 1 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < mid; i++) {
+    const rc = rnd(0.48, 0.72), fc = rnd(0.22, 0.78), kind = Math.random();
+    if (kind < 0.45) cuts.push(dia(rc, fc, rnd(0.07, 0.13), rnd(0.10, 0.20)));
+    else if (kind < 0.8) cuts.push(oval(rc, fc, rnd(0.06, 0.11), rnd(0.09, 0.17)));
+    else cuts.push(tri([rc - 0.09, fc], [rc + 0.09, fc - 0.12], [rc + 0.09, fc + 0.12]));
+  }
+  // ふちの切り込み（片側または両側）
+  const edges = 1 + Math.floor(Math.random() * 2);
+  for (let i = 0; i < edges; i++) {
+    const onLeft = i === 0 ? Math.random() < 0.5 : true;
+    const r0 = rnd(0.30, 0.55), r1 = r0 + rnd(0.16, 0.30), rm = (r0 + r1) / 2, dep = rnd(0.14, 0.30);
+    const t = onLeft ? tri([r0, 0], [r1, 0], [rm, dep]) : tri([r0, 1], [r1, 1], [rm, 1 - dep]);
+    cuts.push(t);
+    if (i === 0 && edges === 2) { /* 2個目は反対側 */ }
+  }
+  if (edges === 2) {
+    // 1個目と反対側にもう1つ
+    const last = cuts[cuts.length - 1];
+    const wasLeft = last[0][1] === 0;
+    const r0 = rnd(0.35, 0.60), r1 = r0 + rnd(0.16, 0.28), rm = (r0 + r1) / 2, dep = rnd(0.14, 0.28);
+    cuts.push(wasLeft ? tri([r0, 1], [r1, 1], [rm, 1 - dep]) : tri([r0, 0], [r1, 0], [rm, dep]));
+  }
+  // 外側の切り欠き
+  if (Math.random() < 0.8) {
+    const fc = rnd(0.30, 0.70);
+    cuts.push(tri([1, fc - rnd(0.10, 0.20)], [1, fc + rnd(0.10, 0.20)], [rnd(0.76, 0.86), fc]));
+  }
+  // 小さな穴 0〜2個
+  const dots = Math.floor(Math.random() * 3);
+  for (let i = 0; i < dots; i++) cuts.push(oval(rnd(0.35, 0.85), rnd(0.15, 0.85), rnd(0.04, 0.07), rnd(0.06, 0.11)));
+  return cuts.map(clampPoly);
+}
+
+// ---------- 飾りプレビュー（背景） ----------
+const BG_OPTIONS = [
+  { id: 'std', name: 'いつもの背景', css: 'linear-gradient(180deg, #eaf4fd, #d8ecfd)' },
+  { id: 'window', name: '窓ガラス', css: 'linear-gradient(180deg, #a8dcf2, #e6f8ff)' },
+  { id: 'night', name: '夜空', css: 'linear-gradient(180deg, #0a1f44, #16407c)' },
+  { id: 'dark', name: 'まっ暗な部屋', css: '#11151c' },
+  { id: 'sunset', name: '夕焼け', css: 'linear-gradient(180deg, #f7b267, #e76f51)' },
+];
+let bgNow = 'std';
+function buildBgRows() {
+  for (const cid of ['bgRowP', 'bgRowD']) {
+    const row = document.getElementById(cid);
+    if (!row) continue;
+    row.innerHTML = '';
+    for (const o of BG_OPTIONS) {
+      const b = document.createElement('button');
+      b.className = 'chip' + (bgNow === o.id ? ' on' : '');
+      b.textContent = o.name;
+      b.addEventListener('click', () => setBg(o.id));
+      row.appendChild(b);
+    }
+  }
+}
+function setBg(id) {
+  bgNow = id;
+  const css = BG_OPTIONS.find(o => o.id === id).css;
+  for (const wid of ['wrapP', 'wrapD']) {
+    const w = document.getElementById(wid);
+    if (w) w.style.background = css;
+  }
+  buildBgRows();
+}
+
+// ---------- マイ結晶コレクション ----------
+const COLL_KEY = 'snowflake-kirigami-collection-v1';
+function copyCuts(cuts) { return cuts.map(p => p.map(pt => [pt[0], pt[1]])); }
+function loadCollection() {
+  try {
+    const v = JSON.parse(localStorage.getItem(COLL_KEY) || '[]');
+    return Array.isArray(v) ? v : [];
+  } catch (e) { return []; }
+}
+function saveCollection(list) {
+  try { localStorage.setItem(COLL_KEY, JSON.stringify(list)); return true; }
+  catch (e) { return false; }
+}
+function addToCollection(name, foldKey, cuts) {
+  const list = loadCollection();
+  list.unshift({
+    id: Date.now() + '',
+    name: name || '名前のない結晶',
+    fold: foldKey,
+    cuts: copyCuts(cuts),
+    at: new Date().toISOString(),
+  });
+  return saveCollection(list);
+}
+function renderCollection() {
+  const list = loadCollection();
+  const box = document.getElementById('collectionList');
+  const empty = document.getElementById('collectionEmpty');
+  box.innerHTML = '';
+  empty.style.display = list.length ? 'none' : '';
+  for (const item of list) {
+    const F = FOLDS[item.fold] || FOLDS.f6;
+    const div = document.createElement('div');
+    div.className = 'collitem';
+    const cv = document.createElement('canvas');
+    cv.width = 240; cv.height = 240;
+    cv.style.width = '104px'; cv.style.height = '104px';
+    div.appendChild(cv);
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    const nm = document.createElement('div');
+    nm.className = 'nm';
+    nm.textContent = item.name;
+    const sub = document.createElement('div');
+    sub.className = 'sub';
+    sub.textContent = F.name + '（' + F.M + '方向対称）／むずかしさ ' + stars(difficulty(item.cuts));
+    meta.appendChild(nm);
+    meta.appendChild(sub);
+    div.appendChild(meta);
+    const acts = document.createElement('div');
+    acts.className = 'acts';
+    const bOpen = document.createElement('button');
+    bOpen.textContent = '開く';
+    bOpen.addEventListener('click', () => {
+      state.fold = item.fold in FOLDS ? item.fold : 'f6';
+      drawCuts = copyCuts(item.cuts);
+      state.mode = 'draw';
+      buildFoldRows();
+      showScreen('draw');
+    });
+    const bPrint = document.createElement('button');
+    bPrint.textContent = '型紙印刷';
+    bPrint.addEventListener('click', () => {
+      const keepFold = state.fold, keepCuts = drawCuts, keepMode = state.mode;
+      state.fold = item.fold in FOLDS ? item.fold : 'f6';
+      drawCuts = copyCuts(item.cuts);
+      state.mode = 'draw';
+      buildPrint();
+      window.print();
+      state.fold = keepFold; drawCuts = keepCuts; state.mode = keepMode;
+    });
+    const bDel = document.createElement('button');
+    bDel.textContent = '消す';
+    bDel.addEventListener('click', () => {
+      saveCollection(loadCollection().filter(x => x.id !== item.id));
+      renderCollection();
+    });
+    acts.appendChild(bOpen);
+    acts.appendChild(bPrint);
+    acts.appendChild(bDel);
+    div.appendChild(acts);
+    box.appendChild(div);
+    drawPreview(cv, item.cuts, F.M);
+  }
+}
+function wireSave(inputId, btnId, msgId, getCuts, defaultName) {
+  document.getElementById(btnId).addEventListener('click', () => {
+    const name = document.getElementById(inputId).value.trim() || defaultName();
+    const okSave = addToCollection(name, state.fold, getCuts());
+    document.getElementById(msgId).textContent = okSave
+      ? '「' + name + '」をコレクションに保存しました。ホームの「マイ結晶コレクション」から見られます。'
+      : '保存できませんでした（この端末では保存機能が使えないようです）。';
+  });
+}
+
+// ---------- 初期化 ----------
+function init() {
+  buildFoldRows();
+  buildPresetChips();
+  buildBgRows();
+  initDrawing();
+  drawPreview(document.getElementById('logoCanvas'), PRESETS[0].cuts, 12);
+  document.getElementById('goPreset').addEventListener('click', () => { state.mode = 'preset'; showScreen('preset'); });
+  document.getElementById('goDraw').addEventListener('click', () => { state.mode = 'draw'; showScreen('draw'); });
+  const doRandom = () => { drawCuts = generateRandomCuts(); state.mode = 'draw'; showScreen('draw'); };
+  document.getElementById('goRandom').addEventListener('click', doRandom);
+  document.getElementById('randomBtn').addEventListener('click', doRandom);
+  document.getElementById('goCollection').addEventListener('click', () => showScreen('collection'));
+  wireSave('saveNameP', 'saveBtnP', 'saveMsgP', () => PRESETS[state.preset].cuts,
+    () => PRESETS[state.preset].name + 'の結晶');
+  wireSave('saveNameD', 'saveBtnD', 'saveMsgD', () => drawCuts, () => 'マイ結晶');
+  document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => showScreen('home')));
+  document.getElementById('printPreset').addEventListener('click', () => { state.mode = 'preset'; buildPrint(); window.print(); });
+  document.getElementById('printDraw').addEventListener('click', () => { state.mode = 'draw'; buildPrint(); window.print(); });
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
